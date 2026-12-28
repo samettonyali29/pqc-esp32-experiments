@@ -20,7 +20,11 @@ FQBN="${FQBN:-esp32:esp32:m5stack_stickc_plus2}"
 SKETCH="${1:?usage: bash build.sh SKETCH [PORT] [EXTRA_FLAGS]}"
 SKETCH="${SKETCH%/}"
 PORT="$2"
-FLAGS="-DLMS_ESP32_HW_SHA -DXMSS_ESP32_HW_SHA $3"
+# SHA-accelerator flags of the hash-based libraries; set HW_FLAGS= (empty) for the
+# software-only build on other chips, e.g. the ESP32-S3:
+#   FQBN=esp32:esp32:esp32s3:CDCOnBoot=cdc,PSRAM=opi,FlashSize=16M HW_FLAGS= bash build.sh pqc-benchmark
+HW_FLAGS="${HW_FLAGS--DLMS_ESP32_HW_SHA -DXMSS_ESP32_HW_SHA}"
+FLAGS="$HW_FLAGS $3"
 BUILD="${BUILD:-$HERE/build/$(basename "$SKETCH")}"
 
 L=""

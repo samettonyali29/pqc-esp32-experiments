@@ -1,6 +1,6 @@
 /*
  * PQCEnergy.cpp - steady-state power phases for board-level energy
- * measurement with an inline USB power meter (e.g. FNIRSI FNB-C2)
+ * measurement with an inline USB power meter (e.g. FNIRSI FNB58)
  *
  * Method: every phase runs one workload in a loop for at least the given
  * time and until every operation of the workload has run at least MIN_RUNS
@@ -8,8 +8,18 @@
  * measured time per operation gives the energy per operation:
  *   E_total = P_phase * t_op,  E_incremental = (P_phase - P_idle) * t_op
  *
+ * Key generation is measured for every scheme: as an operation of the
+ * ML-KEM, ML-DSA and SLH-DSA phases (a new key every iteration) and in
+ * phases of their own for HSS and XMSS^MT (seconds per key; the keys of the
+ * HSS / XMSS^MT sign phases are made in the untimed set-up).
+ *
+ * Software-only build (PQCENERGY_SW_ONLY, the default on every chip except
+ * the original ESP32, as in PQCBench.cpp): the accelerator phases are left
+ * out and all set-up runs in software.
+ *
  * Output lines (Observer::line):
- *   PHASE,k,name,ready        prepared (key generation etc. done)
+ *   PHASE,k,name,ready        prepared (set-up done)
+ *   ERROR,what,rc=n           a call failed (should never appear)
  *   PHASE,k,name,measuring    the measuring window starts
  *   T,k,op,run,us             one line per run (after the window; at most
  *                             MAX_STORED runs per operation are stored)
@@ -21,6 +31,7 @@
  */
 
 #include "PQCBench.h"
+#include <sdkconfig.h>
 #include <Preferences.h>
 #include <esp_timer.h>
 #include <stdarg.h>
@@ -30,7 +41,17 @@
 #include <LMS.h>
 #include <XMSS.h>
 
+#if !defined(PQCENERGY_SW_ONLY) && !defined(CONFIG_IDF_TARGET_ESP32)
+#define PQCENERGY_SW_ONLY 1
+#endif
+
 namespace pqcenergy {
+
+#if defined(PQCENERGY_SW_ONLY)
+static const bool HAVE_HW = false;
+#else
+static const bool HAVE_HW = true;
+#endif
 
 static Observer *obs = nullptr;
 
@@ -95,11 +116,18 @@ static inline void opAdd(int i, int64_t us) {
     opAdd(i, esp_timer_get_time() - t0_);           \
   } while (0)
 
+// a failed call is reported (the run still counts; the host log is checked)
+static int check(const char *what, int rc) {
+  if (rc != 0) emit("ERROR,%s,rc=%d", what, rc);
+  return rc;
+}
+
 // ---- phases --------------------------------------------------------------------
 struct Phase {
   const char *name;
   void (*prep)();  // untimed set-up
   void (*work)();  // one iteration of the workload
+  bool hw;         // uses the SHA accelerator (left out in software-only builds)
 };
 
 static XMSSRamStorage xmssStore;
@@ -129,44 +157,42 @@ static void workKem() {
   TIMED(2, MLKEM768::decapsulate(ss2, kemCt, kemSk));
 }
 
-static void prepDsa() {
-  MLDSA65::generateKeypair(dsaPk, dsaSk);
-  opsReset("sign", "verify");
-}
+static void prepDsa() { opsReset("keygen", "sign", "verify"); }
 static void workDsa() {
   size_t sl;
   esp_fill_random(msg, sizeof msg);
-  TIMED(0, MLDSA65::sign(dsaSig, &sl, msg, sizeof msg, dsaSk));
-  TIMED(1, MLDSA65::verify(dsaSig, sl, msg, sizeof msg, dsaPk));
+  TIMED(0, check("ML-DSA-65 keygen", MLDSA65::generateKeypair(dsaPk, dsaSk)));
+  TIMED(1, MLDSA65::sign(dsaSig, &sl, msg, sizeof msg, dsaSk));
+  TIMED(2, MLDSA65::verify(dsaSig, sl, msg, sizeof msg, dsaPk));
 }
 
 static void prepSlh(const slh_param_t *sw, const slh_param_t *hw, bool useHw) {
-  uint8_t seed[48];
   slhSet = useHw ? hw : slhdsa_esp32_coop(sw);
   slhHw = useHw;
-  esp_fill_random(seed, sizeof seed);
-  slhdsa_esp32::HwSession s(slhHw);
-  slh_keygen_internal(slhSk, slhPk, seed, seed + 16, seed + 32, slhSet);
-  opsReset("sign", "verify");
+  opsReset("keygen", "sign", "verify");
 }
 static void prepSlhSw() { prepSlh(&slh_dsa_sha2_128f, &slh_dsa_sha2_128f_hw, false); }
 static void prepSlhHw() { prepSlh(&slh_dsa_sha2_128f, &slh_dsa_sha2_128f_hw, true); }
 static void prepSlhShake() { prepSlh(&slh_dsa_shake_128f, &slh_dsa_shake_128f, false); }
 static void workSlh() {
   size_t sl = 0;
+  uint8_t seed[48];  // SK.seed || SK.prf || PK.seed, 16 bytes each (n = 16)
+  esp_fill_random(seed, sizeof seed);
   esp_fill_random(msg, sizeof msg);
   slhdsa_esp32::HwSession s(slhHw);
-  TIMED(0, sl = slh_sign(slhSig, msg, sizeof msg, nullptr, 0, slhSk, nullptr, slhSet));
-  TIMED(1, slh_verify(msg, sizeof msg, slhSig, sl, nullptr, 0, slhPk, slhSet));
+  TIMED(0, check("SLH-DSA keygen",
+                 slh_keygen_internal(slhSk, slhPk, seed, seed + 16, seed + 32, slhSet)));
+  TIMED(1, sl = slh_sign(slhSig, msg, sizeof msg, nullptr, 0, slhSk, nullptr, slhSet));
+  TIMED(2, slh_verify(msg, sizeof msg, slhSig, sl, nullptr, 0, slhPk, slhSet));
 }
 
+static const LMSLevel hssLv[2] = {{LMS_SHA256_M32_H10, LMOTS_SHA256_N32_W4},
+                                  {LMS_SHA256_M32_H10, LMOTS_SHA256_N32_W4}};
 static void prepHss(bool hw) {
-  static const LMSLevel lv[2] = {{LMS_SHA256_M32_H10, LMOTS_SHA256_N32_W4},
-                                 {LMS_SHA256_M32_H10, LMOTS_SHA256_N32_W4}};
-  lms_hw_sha_set_enabled(1);  // key generation in hardware (faster set-up)
+  lms_hw_sha_set_enabled(HAVE_HW);  // key generation in hardware if there is one (faster set-up)
   hssKey.end();
   lmsStore.clear();
-  hssKey.generate(lmsStore, 2, lv);
+  check("HSS set-up keygen", hssKey.generate(lmsStore, 2, hssLv));
   lms_hw_sha_set_enabled(hw);
   size_t l = sizeof hbsPk;
   hssKey.publicKey(hbsPk, &l);
@@ -185,7 +211,7 @@ static void prepXmss(bool hw) {
   xmss_hw_sha_set_enabled(hw);  // trees take the setting at creation
   xmssKey.end();
   xmssStore.clear();
-  xmssKey.generate(xmssStore, XMSSMT_SHA2_20_4_256);
+  check("XMSS^MT set-up keygen", xmssKey.generate(xmssStore, XMSSMT_SHA2_20_4_256));
   size_t l = sizeof hbsPk;
   xmssKey.publicKey(hbsPk, &l);
   opsReset("sign", "verify");
@@ -197,6 +223,31 @@ static void workXmss() {
   esp_fill_random(msg, sizeof msg);
   TIMED(0, xmssKey.sign(msg, sizeof msg, hbsSig, &sl));
   TIMED(1, XMSSMTKey::verify(hbsPk, 68, msg, sizeof msg, hbsSig, sl));
+}
+
+// key generation of the stateful schemes: one new key (state in RAM) per run,
+// with the accelerator setting of the phase
+static void prepHssKg(bool hw) {
+  lms_hw_sha_set_enabled(hw);
+  opsReset("keygen");
+}
+static void prepHssKgSw() { prepHssKg(false); }
+static void prepHssKgHw() { prepHssKg(true); }
+static void workHssKg() {
+  hssKey.end();
+  lmsStore.clear();
+  TIMED(0, check("HSS keygen", hssKey.generate(lmsStore, 2, hssLv)));
+}
+static void prepXmssKg(bool hw) {
+  xmss_hw_sha_set_enabled(hw);
+  opsReset("keygen");
+}
+static void prepXmssKgSw() { prepXmssKg(false); }
+static void prepXmssKgHw() { prepXmssKg(true); }
+static void workXmssKg() {
+  xmssKey.end();
+  xmssStore.clear();
+  TIMED(0, check("XMSS^MT keygen", xmssKey.generate(xmssStore, XMSSMT_SHA2_20_4_256)));
 }
 
 static void prepNvs() {
@@ -212,38 +263,48 @@ static void workNvs() {
 static void prepIdle() { opsReset("idle-100ms"); }
 static void prepBusy() { opsReset("busy-loop-1M"); }
 
-static const Phase PHASES[] = {
-    {"Idle", prepIdle, workIdle},
-    {"Busy loop 1 core", prepBusy, workBusy},
-    {"ML-KEM-768 kg+enc+dec", prepKem, workKem},
-    {"ML-DSA-65 sign+verify", prepDsa, workDsa},
-    {"SLH-DSA-SHA2-128f SW", prepSlhSw, workSlh},
-    {"SLH-DSA-SHA2-128f HW", prepSlhHw, workSlh},
-    {"SLH-DSA-SHAKE-128f", prepSlhShake, workSlh},
-    {"HSS H10+H10 W4 SW", prepHssSw, workHss},
-    {"HSS H10+H10 W4 HW", prepHssHw, workHss},
-    {"XMSSMT 20/4_256 SW", prepXmssSw, workXmss},
-    {"XMSSMT 20/4_256 HW", prepXmssHw, workXmss},
-    {"NVS write loop", prepNvs, workNvs},
-    {"Idle again (drift)", prepIdle, workIdle},
+static const Phase ALL_PHASES[] = {
+    {"Idle", prepIdle, workIdle, false},
+    {"Busy loop 1 core", prepBusy, workBusy, false},
+    {"ML-KEM-768 kg+enc+dec", prepKem, workKem, false},
+    {"ML-DSA-65 kg+sign+verify", prepDsa, workDsa, false},
+    {"SLH-DSA-SHA2-128f SW", prepSlhSw, workSlh, false},
+    {"SLH-DSA-SHA2-128f HW", prepSlhHw, workSlh, true},
+    {"SLH-DSA-SHAKE-128f", prepSlhShake, workSlh, false},
+    {"HSS H10+H10 W4 SW", prepHssSw, workHss, false},
+    {"HSS H10+H10 W4 HW", prepHssHw, workHss, true},
+    {"XMSSMT 20/4_256 SW", prepXmssSw, workXmss, false},
+    {"XMSSMT 20/4_256 HW", prepXmssHw, workXmss, true},
+    {"HSS H10+H10 W4 keygen SW", prepHssKgSw, workHssKg, false},
+    {"HSS H10+H10 W4 keygen HW", prepHssKgHw, workHssKg, true},
+    {"XMSSMT 20/4_256 keygen SW", prepXmssKgSw, workXmssKg, false},
+    {"XMSSMT 20/4_256 keygen HW", prepXmssKgHw, workXmssKg, true},
+    {"NVS write loop", prepNvs, workNvs, false},
+    {"Idle again (drift)", prepIdle, workIdle, false},
 };
-static const unsigned NPHASES = sizeof PHASES / sizeof PHASES[0];
-static const unsigned NVS_PHASE = 11;
+static const unsigned NALL = sizeof ALL_PHASES / sizeof ALL_PHASES[0];
+static const Phase *PHASES[NALL];  // the phases of this build, in order
+static unsigned NPHASES;
 
 void begin(Observer *o) {
   obs = o;
-  slhdsa_esp32_hw_sha_active();
-  lms_hw_sha_active();
-  xmss_hw_sha_active();
+  NPHASES = 0;
+  for (unsigned i = 0; i < NALL; i++)
+    if (HAVE_HW || !ALL_PHASES[i].hw) PHASES[NPHASES++] = &ALL_PHASES[i];
+  if (HAVE_HW) {
+    slhdsa_esp32_hw_sha_active();
+    lms_hw_sha_active();
+    xmss_hw_sha_active();
+  }
 }
 
 unsigned count() { return NPHASES; }
 
-const char *name(unsigned k) { return k < NPHASES ? PHASES[k].name : "?"; }
+const char *name(unsigned k) { return k < NPHASES ? PHASES[k]->name : "?"; }
 
 void prepare(unsigned k) {
   if (k >= NPHASES) return;
-  const Phase &p = PHASES[k];
+  const Phase &p = *PHASES[k];
   p.prep();
   const char *names[3] = {ops[0].name, ops[1].name, ops[2].name};
   if (obs) obs->phaseStart(k, NPHASES, p.name, (int)nops, names);
@@ -258,7 +319,7 @@ static bool enoughRuns() {
 
 void measure(unsigned k, uint32_t minSeconds) {
   if (k >= NPHASES) return;
-  const Phase &p = PHASES[k];
+  const Phase &p = *PHASES[k];
   emit("PHASE,%u,%s,measuring", k + 1, p.name);
   const int64_t t0 = esp_timer_get_time();
   while (esp_timer_get_time() - t0 < (int64_t)minSeconds * 1000000 || !enoughRuns()) p.work();
@@ -286,7 +347,7 @@ void measure(unsigned k, uint32_t minSeconds) {
                   ops[i].count ? ops[i].sumUs / 1000.0 / ops[i].count : 0.0, sd[i] / 1000.0);
   }
   if (obs) obs->line(buf);
-  if (k == NVS_PHASE) {  // remove the test record
+  if (p.work == workNvs) {  // remove the test record
     nvs.clear();
     nvs.end();
   }

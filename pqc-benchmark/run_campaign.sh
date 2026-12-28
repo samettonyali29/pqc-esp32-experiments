@@ -22,6 +22,11 @@
 # Build B: -DMLKEM_ESP32_USE_STACK -DMLDSA_ESP32_NO_REDUCE_RAM.
 # All builds: -DLMS_ESP32_HW_SHA -DXMSS_ESP32_HW_SHA (added by build.sh).
 #
+# Other boards: set FQBN and HW_FLAGS (see build.sh). The ESP32-S3 campaign is
+# software-only (no accelerator rows, see PQCBench.cpp):
+#   FQBN=esp32:esp32:esp32s3:CDCOnBoot=cdc,PSRAM=opi,FlashSize=16M HW_FLAGS= \
+#     bash pqc-benchmark/run_campaign.sh /dev/ttyACM0 pqc-benchmark/results/<date>-esp32s3
+#
 # A failed segment (crash or timeout, see run_bench.py) is recorded in
 # OUTDIR/campaign.log and the campaign continues with the next segment.
 set -u
@@ -31,7 +36,7 @@ PORT="${1:?usage: run_campaign.sh PORT OUTDIR [SEGMENT ...]}"
 OUT="${2:?usage: run_campaign.sh PORT OUTDIR [SEGMENT ...]}"
 shift 2
 SEGMENTS="${*:-A1 B1 B2 B3 A2 A3}"
-GROUP_TIMEOUT=30000  # s per group (the longest group takes ~5.3 h)
+GROUP_TIMEOUT="${GROUP_TIMEOUT:-30000}"  # s per group (the longest PLUS2 group takes ~5.3 h)
 B_FLAGS="-DMLKEM_ESP32_USE_STACK -DMLDSA_ESP32_NO_REDUCE_RAM"
 
 mkdir -p "$OUT/firmware"
@@ -65,7 +70,7 @@ segment() {  # name flags commands
   if [ $rc -eq 0 ]; then note "segment $name: done"; else note "segment $name: FAILED (rc $rc)"; fi
 }
 
-note "campaign start: port $PORT, segments: $SEGMENTS"
+note "campaign start: port $PORT, segments: $SEGMENTS, FQBN ${FQBN:-esp32:esp32:m5stack_stickc_plus2}, HW_FLAGS ${HW_FLAGS-default}"
 for s in $SEGMENTS; do
   case "$s" in
     A1) segment A1 "" "wekdnoc" ;;

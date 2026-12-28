@@ -1,0 +1,40 @@
+rep 1/3: 12 phases, phase_s 45, battery 0 mV
+   1 Idle                       45.1 s   4109 samples  P =  434.59 ±  0.31 mW
+   2 Busy loop 1 core           45.0 s   4102 samples  P =  546.08 ±  0.50 mW
+   3 ML-KEM-768 kg+enc+dec      45.0 s   4101 samples  P =  588.99 ±  0.54 mW | keygen 4.90 ms: 2.887 / 0.757 mJ | encaps 5.64 ms: 3.321 / 0.871 mJ | decaps 6.71 ms: 3.953 / 1.036 mJ
+   4 ML-DSA-65 kg+sign+verify   45.0 s   4101 samples  P =  593.43 ±  0.59 mW | keygen 18.01 ms: 10.688 / 2.861 mJ | sign 110.38 ms: 65.502 / 17.532 mJ | verify 18.06 ms: 10.716 / 2.868 mJ
+   5 SLH-DSA-SHA2-128f SW       46.1 s   4216 samples  P =  578.53 ±  8.53 mW | keygen 98.98 ms: 57.264 / 14.247 mJ | sign 2324.41 ms: 1344.745 / 334.576 mJ | verify 139.86 ms: 80.913 / 20.131 mJ
+   6 SLH-DSA-SHAKE-128f        101.8 s   9781 samples  P =  609.70 ±  5.56 mW | keygen 393.89 ms: 240.154 / 68.972 mJ | sign 9238.56 ms: 5632.709 / 1617.708 mJ | verify 548.19 ms: 334.227 / 95.990 mJ
+   7 HSS H10+H10 W4 SW          45.0 s   4104 samples  P =  591.78 ±  5.43 mW | sign 32.28 ms: 19.103 / 5.074 mJ | verify 22.56 ms: 13.351 / 3.546 mJ
+   8 XMSSMT 20/4_256 SW         47.0 s   4303 samples  P =  592.60 ±  4.04 mW | sign 175.72 ms: 104.132 / 27.765 mJ | verify 188.74 ms: 111.845 / 29.821 mJ
+   9 HSS H10+H10 W4 keygen SW  444.3 s  44034 samples  P =  591.33 ±  4.83 mW | keygen 44431.12 ms: 26273.633 / 6964.251 mJ
+  10 XMSSMT 20/4_256 keygen SW  114.7 s  11074 samples  P =  592.17 ±  4.03 mW | keygen 11472.81 ms: 6793.902 / 1807.918 mJ
+  11 NVS write loop             45.0 s   4100 samples  P =  595.99 ± 53.36 mW | nvs-write-8B 2.31 ms: 1.374 / 0.372 mJ
+  12 Idle again (drift)         45.1 s   4110 samples  P =  435.04 ±  0.44 mW | idle-100ms 100.00 ms: 43.503 / 0.044 mJ
+rep 2/3: 12 phases, phase_s 45, battery 0 mV
+   1 Idle                       45.1 s   4111 samples  P =  434.50 ±  0.27 mW
+   2 Busy loop 1 core           45.0 s   4102 samples  P =  545.85 ±  0.44 mW
+   3 ML-KEM-768 kg+enc+dec      45.0 s   4100 samples  P =  588.33 ±  0.53 mW | keygen 4.90 ms: 2.884 / 0.754 mJ | encaps 5.64 ms: 3.320 / 0.868 mJ | decaps 6.71 ms: 3.949 / 1.033 mJ
+   4 ML-DSA-65 kg+sign+verify   45.1 s   4111 samples  P =  592.57 ±  0.58 mW | keygen 18.01 ms: 10.672 / 2.847 mJ | sign 113.65 ms: 67.345 / 17.965 mJ | verify 18.06 ms: 10.701 / 2.855 mJ
+   5 SLH-DSA-SHA2-128f SW       46.1 s   4214 samples  P =  577.06 ± 10.77 mW | keygen 98.96 ms: 57.106 / 14.108 mJ | sign 2324.42 ms: 1341.336 / 331.380 mJ | verify 139.68 ms: 80.607 / 19.914 mJ
+   6 SLH-DSA-SHAKE-128f        101.8 s   9781 samples  P =  608.36 ±  6.53 mW | keygen 394.14 ms: 239.778 / 68.525 mJ | sign 9238.05 ms: 5620.046 / 1606.134 mJ | verify 547.74 ms: 333.225 / 95.231 mJ
+   7 HSS H10+H10 W4 SW          45.1 s   4106 samples  P =  589.94 ±  5.13 mW | sign 32.25 ms: 19.028 / 5.014 mJ | verify 22.86 ms: 13.489 / 3.554 mJ
+   8 XMSSMT 20/4_256 SW         47.5 s   4352 samples  P =  590.78 ±  3.22 mW | sign 174.87 ms: 103.307 / 27.328 mJ | verify 193.32 ms: 114.210 / 30.213 mJ
+   9 HSS H10+H10 W4 keygen SW  444.3 s  44034 samples  P =  590.75 ±  4.61 mW | keygen 44431.31 ms: 26247.980 / 6942.688 mJ
+  10 XMSSMT 20/4_256 keygen SW  114.7 s  11074 samples  P =  592.12 ±  3.69 mW | keygen 11473.19 ms: 6793.525 / 1808.452 mJ
+  11 NVS write loop             45.0 s   4103 samples  P =  594.73 ± 53.95 mW | nvs-write-8B 2.33 ms: 1.387 / 0.374 mJ
+  12 Idle again (drift)         45.1 s   4110 samples  P =  435.08 ±  0.41 mW | idle-100ms 100.00 ms: 43.507 / 0.058 mJ
+rep 3/3: 12 phases, phase_s 45, battery 0 mV
+   1 Idle                       45.1 s   4110 samples  P =  434.67 ±  0.37 mW
+   2 Busy loop 1 core           45.0 s   4103 samples  P =  545.90 ±  0.44 mW
+   3 ML-KEM-768 kg+enc+dec      45.0 s   4100 samples  P =  588.20 ±  0.56 mW | keygen 4.90 ms: 2.883 / 0.753 mJ | encaps 5.64 ms: 3.319 / 0.866 mJ | decaps 6.71 ms: 3.948 / 1.030 mJ
+   4 ML-DSA-65 kg+sign+verify   45.0 s   4104 samples  P =  592.36 ±  0.53 mW | keygen 18.01 ms: 10.668 / 2.840 mJ | sign 114.91 ms: 68.069 / 18.120 mJ | verify 18.06 ms: 10.696 / 2.847 mJ
+   5 SLH-DSA-SHA2-128f SW       46.1 s   4213 samples  P =  578.14 ±  0.70 mW | keygen 99.12 ms: 57.305 / 14.220 mJ | sign 2324.26 ms: 1343.745 / 333.455 mJ | verify 138.74 ms: 80.209 / 19.904 mJ
+   6 SLH-DSA-SHAKE-128f        101.8 s   9779 samples  P =  608.25 ±  7.29 mW | keygen 394.31 ms: 239.840 / 68.442 mJ | sign 9238.40 ms: 5619.215 / 1603.534 mJ | verify 545.52 ms: 331.808 / 94.687 mJ
+   7 HSS H10+H10 W4 SW          45.0 s   4101 samples  P =  590.30 ±  4.56 mW | sign 32.27 ms: 19.046 / 5.021 mJ | verify 23.98 ms: 14.155 / 3.732 mJ
+   8 XMSSMT 20/4_256 SW         46.6 s   4261 samples  P =  590.51 ±  3.19 mW | sign 174.78 ms: 103.208 / 27.237 mJ | verify 186.35 ms: 110.044 / 29.041 mJ
+   9 HSS H10+H10 W4 keygen SW  444.3 s  44034 samples  P =  590.69 ±  4.58 mW | keygen 44431.51 ms: 26245.303 / 6932.137 mJ
+  10 XMSSMT 20/4_256 keygen SW  114.7 s  11074 samples  P =  591.34 ±  4.68 mW | keygen 11473.13 ms: 6784.545 / 1797.490 mJ
+  11 NVS write loop             45.0 s   4100 samples  P =  595.53 ± 53.30 mW | nvs-write-8B 2.35 ms: 1.397 / 0.377 mJ
+  12 Idle again (drift)         45.1 s   4111 samples  P =  434.98 ±  0.27 mW | idle-100ms 100.00 ms: 43.497 / 0.030 mJ
+written to pqc-energy-profile/results/2026-12-28-esp32s3; meter: 340103 samples, 0 checksum errors

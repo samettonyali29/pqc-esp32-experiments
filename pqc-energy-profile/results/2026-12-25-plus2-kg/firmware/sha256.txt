@@ -1,0 +1,9 @@
+f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0  build/pqc-energy-profile/boot_app0.bin
+f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0  build/pqc-energy-profile/boot_app0_flashed.bin
+f975d1dddb024f6a4f8c795cbe36d201f4a97c98c878b4c9cf5babfe6687017f  build/pqc-energy-profile/pqc-energy-profile.ino.bin
+5adafe9bae184158bf39362df60bccd6136c91ebd7ab996937dee2c378bd4e24  build/pqc-energy-profile/pqc-energy-profile.ino.bootloader.bin
+5adafe9bae184158bf39362df60bccd6136c91ebd7ab996937dee2c378bd4e24  build/pqc-energy-profile/pqc-energy-profile.ino.bootloader_flashed.bin
+f975d1dddb024f6a4f8c795cbe36d201f4a97c98c878b4c9cf5babfe6687017f  build/pqc-energy-profile/pqc-energy-profile.ino_flashed.bin
+ac072aff9dc82d13ea24e796e67ff35a16326c1ce7291b4ef3621e97dc7cc654  build/pqc-energy-profile/pqc-energy-profile.ino.merged.bin
+1d9cca96de0fe07ad7fc0648b9878ddecd9ce565e38b589ad20fea698ed4c80c  build/pqc-energy-profile/pqc-energy-profile.ino.partitions.bin
+1d9cca96de0fe07ad7fc0648b9878ddecd9ce565e38b589ad20fea698ed4c80c  build/pqc-energy-profile/pqc-energy-profile.ino.partitions_flashed.bin

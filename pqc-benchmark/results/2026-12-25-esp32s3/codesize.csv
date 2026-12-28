@@ -1,0 +1,17 @@
+baseline,default,302488,22808
+mlkem768,default,312704,22808
+mlkem_all,default,320848,22808
+mldsa65,default,315700,22808
+mldsa_all,default,327980,22808
+slhdsa128f,default,327344,23728
+slhdsa_all,default,331852,23736
+lms_ram,default,319656,22808
+xmss_ram,default,321184,22808
+lms,default,328868,22824
+xmss,default,330336,22824
+mlkem_all,stack,318880,22808
+mldsa_all,fast,328076,22808
+slhdsa128f,hwsha,330888,23768
+slhdsa_all,hwsha,336928,23768
+lms_ram,hwsha,320552,22832
+xmss_ram,hwsha,322332,22832

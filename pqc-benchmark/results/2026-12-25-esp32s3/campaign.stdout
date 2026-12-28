@@ -1,0 +1,27 @@
+2026-12-25 11:18:21 campaign start: port /dev/ttyACM0, segments: A1 B1 B2 B3 A2 A3, FQBN esp32:esp32:esp32s3:CDCOnBoot=cdc,PSRAM=opi,FlashSize=16M, HW_FLAGS 
+2026-12-25 11:18:21 segment A1: build (flags: none)
+2026-12-25 11:19:24 segment A1: Sketch uses 992823 bytes (75%) of program storage space. Maximum is 1310720 bytes. Global variables use 105996 bytes (32%) of dynamic memory, leaving 221684 bytes for local variables. Maximum is 327680 bytes. 
+2026-12-25 11:19:24 segment A1: run 'wekdnoc'
+2026-12-25 11:48:43 segment A1: done
+2026-12-25 11:48:43 segment B1: build (flags: -DMLKEM_ESP32_USE_STACK -DMLDSA_ESP32_NO_REDUCE_RAM)
+2026-12-25 11:49:31 segment B1: Sketch uses 990879 bytes (75%) of program storage space. Maximum is 1310720 bytes. Global variables use 105996 bytes (32%) of dynamic memory, leaving 221684 bytes for local variables. Maximum is 327680 bytes. 
+2026-12-25 11:49:31 segment B1: run 'wekdocq'
+2026-12-25 12:06:57 segment B1: done
+2026-12-25 12:06:57 segment B2: build (flags: -DMLKEM_ESP32_USE_STACK -DMLDSA_ESP32_NO_REDUCE_RAM -DMEM_STACK_KB=8)
+2026-12-25 12:07:45 segment B2: Sketch uses 990879 bytes (75%) of program storage space. Maximum is 1310720 bytes. Global variables use 105996 bytes (32%) of dynamic memory, leaving 221684 bytes for local variables. Maximum is 327680 bytes. 
+2026-12-25 12:07:45 segment B2: run 'eor'
+2026-12-25 12:07:53 segment B2: done
+2026-12-25 12:07:53 segment B3: build (flags: -DMLKEM_ESP32_USE_STACK -DMLDSA_ESP32_NO_REDUCE_RAM)
+2026-12-25 12:08:40 segment B3: Sketch uses 990879 bytes (75%) of program storage space. Maximum is 1310720 bytes. Global variables use 105996 bytes (32%) of dynamic memory, leaving 221684 bytes for local variables. Maximum is 327680 bytes. 
+2026-12-25 12:08:40 segment B3: run 'ed'
+2026-12-25 12:13:14 segment B3: done
+2026-12-25 12:13:14 segment A2: build (flags: none)
+2026-12-25 12:14:00 segment A2: Sketch uses 992823 bytes (75%) of program storage space. Maximum is 1310720 bytes. Global variables use 105996 bytes (32%) of dynamic memory, leaving 221684 bytes for local variables. Maximum is 327680 bytes. 
+2026-12-25 12:14:00 segment A2: run 'weslx'
+2026-12-25 23:04:09 segment A2: done
+2026-12-25 23:04:09 segment A3: build (flags: none)
+2026-12-25 23:05:02 segment A3: Sketch uses 992823 bytes (75%) of program storage space. Maximum is 1310720 bytes. Global variables use 105996 bytes (32%) of dynamic memory, leaving 221684 bytes for local variables. Maximum is 327680 bytes. 
+2026-12-25 23:05:02 segment A3: run 'eom'
+2026-12-26 05:38:29 segment A3: done
+2026-12-26 05:38:30 tables written: summary.md timings.csv runs.csv memory.csv memory_runs.csv state.csv
+2026-12-26 05:38:30 campaign end

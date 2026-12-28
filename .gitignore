@@ -1,0 +1,6 @@
+# Python
+__pycache__/
+*.pyc
+# build outputs (arduino-cli --build-path, PlatformIO)
+build/
+.pio/

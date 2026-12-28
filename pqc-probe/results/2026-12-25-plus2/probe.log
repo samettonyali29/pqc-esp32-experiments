@@ -1,0 +1,19 @@
+2026-12-25 11:27:57 build A (flags: none; link: -Wl,--wrap=heap_caps_aligned_alloc -Wl,--wrap=heap_caps_free -Wl,--wrap=esp_fill_random; FQBN esp32:esp32:m5stack_stickc_plus2)
+2026-12-25 11:28:37 build A: Sketch uses 943056 bytes (28%) of program storage space. Maximum is 3342336 bytes. Global variables use 78624 bytes (23%) of dynamic memory, leaving 249056 bytes for local variables. Maximum is 327680 bytes. 
+2026-12-25 11:28:37 build A: run 'egphfagpbwgphzgpogphf'
+2026-12-25 11:39:30 build A: done
+2026-12-25 11:39:30 build B (flags: -DMLKEM_ESP32_USE_STACK -DMLDSA_ESP32_NO_REDUCE_RAM; link: -Wl,--wrap=heap_caps_aligned_alloc -Wl,--wrap=heap_caps_free -Wl,--wrap=esp_fill_random; FQBN esp32:esp32:m5stack_stickc_plus2)
+2026-12-25 11:40:10 build B: Sketch uses 941624 bytes (28%) of program storage space. Maximum is 3342336 bytes. Global variables use 78624 bytes (23%) of dynamic memory, leaving 249056 bytes for local variables. Maximum is 327680 bytes. 
+2026-12-25 11:40:10 build B: run 'efpwfpofp'
+2026-12-25 11:44:23 build B: done
+2026-12-25 11:44:23 probe end
+2026-12-25 11:45:44 build Bp (flags: -DMLKEM_ESP32_USE_STACK -DMLDSA_ESP32_NO_REDUCE_RAM -DPROBE_PAD=28568; link: -Wl,--wrap=heap_caps_aligned_alloc -Wl,--wrap=heap_caps_free -Wl,--wrap=esp_fill_random; FQBN esp32:esp32:m5stack_stickc_plus2)
+2026-12-25 11:46:24 build Bp: Sketch uses 941660 bytes (28%) of program storage space. Maximum is 3342336 bytes. Global variables use 107192 bytes (32%) of dynamic memory, leaving 220488 bytes for local variables. Maximum is 327680 bytes. 
+2026-12-25 11:46:24 build Bp: run 'efwfof'
+2026-12-25 11:46:30 build Bp: done
+2026-12-25 11:46:30 probe end
+2026-12-25 11:47:01 build Ap (flags: -DPROBE_PAD=28568; link: -Wl,--wrap=heap_caps_aligned_alloc -Wl,--wrap=heap_caps_free -Wl,--wrap=esp_fill_random; FQBN esp32:esp32:m5stack_stickc_plus2)
+2026-12-25 11:47:41 build Ap: Sketch uses 943080 bytes (28%) of program storage space. Maximum is 3342336 bytes. Global variables use 107192 bytes (32%) of dynamic memory, leaving 220488 bytes for local variables. Maximum is 327680 bytes. 
+2026-12-25 11:47:41 build Ap: run 'ephwphoph'
+2026-12-25 11:54:03 build Ap: done
+2026-12-25 11:54:03 probe end

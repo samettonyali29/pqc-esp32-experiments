@@ -1,0 +1,6 @@
+device /dev/hidraw4: 12516 samples in 125.06 s = 100.1 samples/s; 0 checksum errors, 1 other reports
+voltage     mean 5.0640  SD 0.0012  min 5.0457  max 5.0782 V
+current     mean 85.8233  SD 0.1980  min 85.2400  max 100.0700 mA
+power       mean 434.6129  SD 1.0242  min 430.9296  max 506.9096 mW
+temperature mean 24.7032  SD 0.0175  min 24.7000  max 24.8000 degC
+distinct current codes: 70; smallest step 1 x 10 uA

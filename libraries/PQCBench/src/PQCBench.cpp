@@ -31,11 +31,16 @@
  *     RAM + PSRAM)
  *   S,scheme,impl,item,value      (state-management measurements)
  *   E,...   environment           DONE,cmd,seconds
- * Cycles: CPU cycle counter for operations < 15 s, time x 240 MHz above
+ * Cycles: CPU cycle counter for operations < 15 s, time x CPU clock above
  * (the 32-bit counter wraps after 17.9 s).
  *
  * Build: with -DLMS_ESP32_HW_SHA -DXMSS_ESP32_HW_SHA (the software rows
- * switch the accelerator off at run time). Optional build with
+ * switch the accelerator off at run time). Software-only build
+ * (PQCBENCH_SW_ONLY, the default on every chip except the original ESP32,
+ * whose accelerator code paths are the validated ones): no accelerator rows,
+ * and the rows that run with the accelerator on the original ESP32 (LMS H15,
+ * NVS state, hash-based memory and radio-control rows) run in software and
+ * are labelled SW. Optional build with
  * -DMLDSA_ESP32_NO_REDUCE_RAM -DMLKEM_ESP32_USE_STACK for the alternative
  * ML-KEM / ML-DSA memory modes.
  *
@@ -44,6 +49,7 @@
  */
 
 #include "PQCBench.h"
+#include <sdkconfig.h>
 #include <WiFi.h>
 #include <esp_timer.h>
 #include <esp_cpu.h>
@@ -60,7 +66,20 @@
 #include <XMSS.h>
 #include <XMSS_NVS.h>
 
+#if !defined(PQCBENCH_SW_ONLY) && !defined(CONFIG_IDF_TARGET_ESP32)
+#define PQCBENCH_SW_ONLY 1
+#endif
+
 namespace pqcbench {
+
+#if defined(PQCBENCH_SW_ONLY)
+static const bool HAVE_HW = false;
+#else
+static const bool HAVE_HW = true;
+#endif
+// label of the rows that use the accelerator when it is available
+static const char *const ACC = HAVE_HW ? "HW" : "SW";
+static double cpuMhz = 240.0;  // set in begin()
 
 static Observer *obs = nullptr;
 
@@ -160,7 +179,7 @@ static inline void tic(Acc &a) {
 static inline void toc(Acc &a, int rc) {
   const uint32_t c = esp_cpu_get_cycle_count() - a.c0;
   const int64_t us = esp_timer_get_time() - a.t0;
-  const double cy = us < 15000000 ? (double)c : (double)us * 240.0;
+  const double cy = us < 15000000 ? (double)c : (double)us * cpuMhz;
   if (a.n < a.cap) {
     a.us[a.n] = (double)us;
     a.cyc[a.n] = cy;
@@ -479,7 +498,7 @@ static void benchXmss(const char *group, const XmssSet &s, bool hw) {
 
 // ---- state management with NVS ----------------------------------------------------
 static void stateLine(const char *scheme, const char *item, double value) {
-  emit("S,%s,HW,%s,%.1f\n", scheme, item, value);
+  emit("S,%s,%s,%s,%.1f\n", scheme, ACC, item, value);
 }
 
 static void benchState() {
@@ -518,7 +537,7 @@ static void benchState() {
       if (which == 0) LMSKeyBase::erase(lstore); else XMSSKeyBase::erase(xstore);
     };
     Acc g, s, l, f, s2;
-    setStart('n', name, "HW", 3, "keygen-nvs", "sign-nvs", "load-nvs", MIN_RUNS,
+    setStart('n', name, ACC, 3, "keygen-nvs", "sign-nvs", "load-nvs", MIN_RUNS,
              100 + 2 * MIN_RUNS, MIN_RUNS);
     // key generation including the initial NVS records (fresh key each run)
     accInit(g, "keygen-nvs", MIN_RUNS);
@@ -529,7 +548,7 @@ static void benchState() {
                          : xmssmtKey.generate(xstore, XMSSMT_SHA2_20_4_192);
       toc(g, r);
     }
-    report("n", name, "HW", g);
+    report("n", name, ACC, g);
     // signing with the write-ahead state update in NVS
     accInit(s, "sign-nvs", 100, 1);
     for (int i = 0; i < 100; i++) {
@@ -539,7 +558,7 @@ static void benchState() {
       int r = sign(&sl);
       toc(s, r);
     }
-    report("n", name, "HW", s);
+    report("n", name, ACC, s);
     // reload: free the RAM copy, load from NVS, then sign twice (the first
     // signature after a load rebuilds the tree caches)
     accInit(l, "load-nvs", MIN_RUNS, 2);
@@ -559,9 +578,9 @@ static void benchState() {
       r = sign(&sl);
       toc(s2, r);
     }
-    report("n", name, "HW", l);
-    report("n", name, "HW", f);
-    report("n", name, "HW", s2);
+    report("n", name, ACC, l);
+    report("n", name, ACC, f);
+    report("n", name, ACC, s2);
     stateLine(name, "cache_ram_bytes",
               which == 0 ? (double)lmsKey.cacheSize() : (double)xmssmtKey.cacheSize());
     erase();
@@ -663,7 +682,7 @@ static void benchMemory() {
     if (s.small) continue;  // smoke test only: skip the slow "s" sets
 #endif
     for (int hw = 0; hw < 2; hw++) {
-      if (hw && s.hw == nullptr) continue;
+      if (hw && (s.hw == nullptr || !HAVE_HW)) continue;
       if (hw && s.small) continue;  // stack of the HW path: "f" sets suffice
       const slh_param_t *p = hw ? s.hw : slhdsa_esp32_coop(s.sw);
       const size_t n = slh_pk_sz(s.sw) / 2;
@@ -706,22 +725,22 @@ static void benchMemory() {
       rnd(msg, sizeof msg);
       const size_t free0 = heap_caps_get_free_size(MALLOC_CAP_8BIT);
       const size_t free0i = heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
-      memRun(s.name, "HW", "keygen", [&] {
+      memRun(s.name, ACC, "keygen", [&] {
         return s.levels > 1 ? hssKey.generate(lmsRam, s.levels, s.lv)
                             : lmsKey.generate(lmsRam, s.lv[0].lms, s.lv[0].ots);
       });
-      emit("M,%s,HW,key-in-ram,0,0,0,%ld,%ld,0,%d", s.name,
+      emit("M,%s,%s,key-in-ram,0,0,0,%ld,%ld,0,%d", s.name, ACC,
                     (long)free0 - (long)heap_caps_get_free_size(MALLOC_CAP_8BIT),
                     (long)free0i - (long)heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT),
                     memRunNo);
-      if (memRunNo == 1) emit("S,%s,HW,cache_ram_bytes,%u", s.name, (unsigned)key.cacheSize());
+      if (memRunNo == 1) emit("S,%s,%s,cache_ram_bytes,%u", s.name, ACC, (unsigned)key.cacheSize());
       kpkLen = sizeof kpk;
       key.publicKey(kpk, &kpkLen);
-      memRun(s.name, "HW", "sign", [&] {
+      memRun(s.name, ACC, "sign", [&] {
         sl = sizeof sig;
         return key.sign(msg, sizeof msg, sig, &sl);
       });
-      memRun(s.name, "HW", "verify", [&] {
+      memRun(s.name, ACC, "verify", [&] {
         return s.levels > 1 ? HSSKey::verify(kpk, kpkLen, msg, sizeof msg, sig, sl)
                             : LMSKey::verify(kpk, kpkLen, msg, sizeof msg, sig, sl);
       });
@@ -744,21 +763,21 @@ static void benchMemory() {
       rnd(msg, sizeof msg);
       const size_t free0 = heap_caps_get_free_size(MALLOC_CAP_8BIT);
       const size_t free0i = heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
-      memRun(s.name, "HW", "keygen", [&] {
+      memRun(s.name, ACC, "keygen", [&] {
         return s.mt ? xmssmtKey.generate(xmssRam, s.oid) : xmssKey.generate(xmssRam, s.oid);
       });
-      emit("M,%s,HW,key-in-ram,0,0,0,%ld,%ld,0,%d", s.name,
+      emit("M,%s,%s,key-in-ram,0,0,0,%ld,%ld,0,%d", s.name, ACC,
                     (long)free0 - (long)heap_caps_get_free_size(MALLOC_CAP_8BIT),
                     (long)free0i - (long)heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT),
                     memRunNo);
-      if (memRunNo == 1) emit("S,%s,HW,cache_ram_bytes,%u", s.name, (unsigned)key.cacheSize());
+      if (memRunNo == 1) emit("S,%s,%s,cache_ram_bytes,%u", s.name, ACC, (unsigned)key.cacheSize());
       kpkLen = sizeof kpk;
       key.publicKey(kpk, &kpkLen);
-      memRun(s.name, "HW", "sign", [&] {
+      memRun(s.name, ACC, "sign", [&] {
         sl = sizeof sig;
         return key.sign(msg, sizeof msg, sig, &sl);
       });
-      memRun(s.name, "HW", "verify", [&] {
+      memRun(s.name, ACC, "verify", [&] {
         return s.mt ? XMSSMTKey::verify(kpk, kpkLen, msg, sizeof msg, sig, sl)
                     : XMSSKey::verify(kpk, kpkLen, msg, sizeof msg, sig, sl);
       });
@@ -779,28 +798,28 @@ static void groupSlh() {
   for (const SlhImpl &s : SLHS) {
     const uint32_t n = s.small ? N_SLH_S : N_SLH_F;
     benchSlh("s", s.name, s.sw, false, n, N_SLH_V);
-    if (s.hw != nullptr) benchSlh("s", s.name, s.hw, true, n, N_SLH_V);
+    if (HAVE_HW && s.hw != nullptr) benchSlh("s", s.name, s.hw, true, n, N_SLH_V);
   }
 }
 static void groupLms() {
   for (const LmsSet &s : LMSS) {
-    if (s.swAlso) benchLms("l", s, false);
-    if (!s.shake) benchLms("l", s, true);
+    if (s.swAlso || !HAVE_HW) benchLms("l", s, false);
+    if (HAVE_HW && !s.shake) benchLms("l", s, true);
   }
 }
 static void groupXmss() {
   for (const XmssSet &s : XMSSS) {
     benchXmss("x", s, false);
-    if (!s.shake) benchXmss("x", s, true);
+    if (HAVE_HW && !s.shake) benchXmss("x", s, true);
   }
 }
 static void groupControl() {
   for (const KemImpl &k : KEMS) benchKem("c", k, N_FAST);
   for (const DsaImpl &d : DSAS) benchDsa("c", d, N_FAST);
   benchSlh("c", SLHS[0].name, SLHS[0].sw, false, N_SLH_F, N_SLH_V);
-  benchSlh("c", SLHS[0].name, SLHS[0].hw, true, N_SLH_F, N_SLH_V);
-  benchLms("c", LMSS[5], true);
-  benchXmss("c", XMSSS[5], true);
+  if (HAVE_HW) benchSlh("c", SLHS[0].name, SLHS[0].hw, true, N_SLH_F, N_SLH_V);
+  benchLms("c", LMSS[5], HAVE_HW);
+  benchXmss("c", XMSSS[5], HAVE_HW);
 }
 
 static void setRadio(bool on) {
@@ -817,14 +836,16 @@ void printEnv() {
   // NVS fill level: a nearly full partition slows every write (garbage collection)
   nvs_stats_t nv = {};
   nvs_get_stats(NULL, &nv);
-  emit("E,cpu_mhz=%u,idf=%s,arduino=%d.%d.%d,radio=%s,mlkem=%s,mldsa=%s,"
+  emit("E,chip=%s,chip_rev=%u,psram=%u,sw_only=%d,cpu_mhz=%u,idf=%s,arduino=%d.%d.%d,radio=%s,mlkem=%s,mldsa=%s,"
                 "slh_hw=%d,lms_hw=%d,xmss_hw=%d,free_heap=%u,free_internal=%u,n_fast=%d,"
                 "n_slh_f=%d,n_slh_s=%d,n_hbs_sign=%d,min_runs=%d,nvs_used=%u,nvs_free=%u,"
                 "nvs_total=%u",
-                (unsigned)getCpuFrequencyMhz(), esp_get_idf_version(), ESP_ARDUINO_VERSION_MAJOR,
+                ESP.getChipModel(), (unsigned)ESP.getChipRevision(), (unsigned)ESP.getPsramSize(),
+                HAVE_HW ? 0 : 1, (unsigned)getCpuFrequencyMhz(), esp_get_idf_version(), ESP_ARDUINO_VERSION_MAJOR,
                 ESP_ARDUINO_VERSION_MINOR, ESP_ARDUINO_VERSION_PATCH, radioOn_ ? "on" : "off",
-                MLKEM_MODE, MLDSA_MODE, slhdsa_esp32_hw_sha_active(), lms_hw_sha_active(),
-                xmss_hw_sha_active(), (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT),
+                MLKEM_MODE, MLDSA_MODE, HAVE_HW ? slhdsa_esp32_hw_sha_active() : 0,
+                HAVE_HW ? lms_hw_sha_active() : 0, HAVE_HW ? xmss_hw_sha_active() : 0,
+                (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT),
                 (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT), N_FAST,
                 N_SLH_F, N_SLH_S, N_HBS_SIGN, MIN_RUNS, (unsigned)nv.used_entries,
                 (unsigned)nv.free_entries, (unsigned)nv.total_entries);
@@ -853,10 +874,14 @@ const char *groupTitle(char cmd) {
 
 void begin(Observer *o) {
   obs = o;
+  cpuMhz = getCpuFrequencyMhz();
   // self-tests of the SHA accelerator backends before any measurement
-  slhdsa_esp32_hw_sha_active();
-  lms_hw_sha_active();
-  xmss_hw_sha_active();
+  // (software-only build: the accelerator is never touched)
+  if (HAVE_HW) {
+    slhdsa_esp32_hw_sha_active();
+    lms_hw_sha_active();
+    xmss_hw_sha_active();
+  }
 }
 
 bool run(char cmd) {

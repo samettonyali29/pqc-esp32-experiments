@@ -1,6 +1,7 @@
 /*
  * pqc-energy-profile - steady-state power phases for board-level energy
- * measurement with an inline USB power meter (e.g. FNIRSI FNB-C2)
+ * measurement with an inline USB power meter (FNIRSI FNB58, logged by
+ * run_energy_fnb58.py; or a display-only meter with run_energy.py)
  * (headless experiment firmware; the same phases with a live screen are
  * ../pqc-energy-gui)
  *
@@ -46,6 +47,18 @@ public:
 };
 
 static SerialOut out;
+
+// Battery voltage (M5StickC PLUS2: GPIO38 through a 1:2 divider), read
+// outside the measuring windows; 0 on other boards.
+static unsigned battMv() {
+#if defined(ARDUINO_M5STACK_STICKC_PLUS2)
+  uint32_t sum = 0;
+  for (int i = 0; i < 64; i++) sum += analogReadMilliVolts(38);
+  return (unsigned)(sum * 2 / 64);
+#else
+  return 0;
+#endif
+}
 static QueueHandle_t cmdQueue;
 
 static void energyTask(void *) {
@@ -59,21 +72,27 @@ static void energyTask(void *) {
     } else if (cmd == 'g' && k < pqcenergy::count()) {
       pqcenergy::prepare(k);
       pqcenergy::measure(k, PHASE_S);
-      if (++k == pqcenergy::count()) Serial.println("PROFILE,complete");
+      if (++k == pqcenergy::count()) {
+        Serial.println("PROFILE,complete");
+        Serial.printf("BATT,%u mV\n", battMv());
+      }
     }
   }
 }
 
 void setup() {
-  pinMode(4, OUTPUT);  // M5StickC PLUS2: HOLD pin keeps the board powered on battery
+#if defined(ARDUINO_M5STACK_STICKC_PLUS2)
+  pinMode(4, OUTPUT);  // HOLD pin keeps the board powered on battery
   digitalWrite(4, HIGH);
+  analogSetPinAttenuation(38, ADC_11db);
+#endif
   Serial.begin(115200);
   delay(500);
   pqcenergy::begin(&out);  // SHA accelerator self-tests
   cmdQueue = xQueueCreate(8, 1);
   xTaskCreatePinnedToCore(energyTask, "energy", 24 * 1024, NULL, 1, NULL, 1);
-  Serial.printf("\nREADY pqc-energy-profile,phases=%u,phase_s=%d,min_runs=10,cpu_mhz=%u\n",
-                pqcenergy::count(), PHASE_S, (unsigned)getCpuFrequencyMhz());
+  Serial.printf("\nREADY pqc-energy-profile,phases=%u,phase_s=%d,min_runs=10,cpu_mhz=%u,batt_mv=%u\n",
+                pqcenergy::count(), PHASE_S, (unsigned)getCpuFrequencyMhz(), battMv());
 }
 
 void loop() {

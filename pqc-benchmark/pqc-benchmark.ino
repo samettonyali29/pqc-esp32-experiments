@@ -21,7 +21,10 @@
  * Libraries: fips203-mlkem-esp32, fips204-mldsa-esp32, fips205-slhdsa-esp32, sp800-208-lms-esp32, sp800-208-xmss-esp32
  * and ../libraries/PQCBench. Build with -DLMS_ESP32_HW_SHA
  * -DXMSS_ESP32_HW_SHA (the software rows switch the accelerator off at run
- * time); optional build with -DMLDSA_ESP32_NO_REDUCE_RAM
+ * time). On other chips (e.g. the ESP32-S3) the benchmark is software-only
+ * (see PQCBench.cpp) and is built without these flags:
+ *   FQBN=esp32:esp32:esp32s3:CDCOnBoot=cdc,PSRAM=opi,FlashSize=16M HW_FLAGS= bash build.sh ...
+ * Optional build with -DMLDSA_ESP32_NO_REDUCE_RAM
  * -DMLKEM_ESP32_USE_STACK for the alternative memory modes.
  *
  * Copyright (c) 2026 The pqc-esp32-experiments authors
@@ -46,8 +49,10 @@ static void benchTask(void *) {
 }
 
 void setup() {
+#if defined(ARDUINO_M5STACK_STICKC_PLUS2)
   pinMode(4, OUTPUT);  // M5StickC PLUS2: HOLD pin keeps the board powered on battery
   digitalWrite(4, HIGH);
+#endif
   Serial.begin(115200);
   delay(500);
   pqcbench::begin(&out);  // SHA accelerator self-tests

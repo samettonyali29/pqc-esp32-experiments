@@ -1,0 +1,127 @@
+2026-12-25 11:46:25 ets Jul 29 2019 12:21:46
+2026-12-25 11:46:25 
+2026-12-25 11:46:25 rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+2026-12-25 11:46:25 configsip: 271414342, SPIWP:0xee
+2026-12-25 11:46:25 clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+2026-12-25 11:46:25 mode:DIO, clock div:1
+2026-12-25 11:46:25 load:0x3fff0030,len:4876
+2026-12-25 11:46:25 ho 0 tail 12 room 4
+2026-12-25 11:46:25 load:0x40078000,len:16532
+2026-12-25 11:46:25 load:0x40080400,len:3500
+2026-12-25 11:46:25 entry 0x400805b4
+2026-12-25 11:46:26 
+2026-12-25 11:46:26 READY pqc-probe
+HOST: start group e
+2026-12-25 11:46:26 E,state=never,mlkem=stack,mldsa=fast-sign,cpu_mhz=240,idf=v5.5.5,free_internal=142772,largest_internal=77812,min_free_internal=110904,free_total=2237876,n_probe=200,n_rng=1000,n_heap=1000,pad=28568
+2026-12-25 11:46:26 E,state=never,mlkem=stack,mldsa=fast-sign,cpu_mhz=240,idf=v5.5.5,free_internal=142772,largest_internal=77812,min_free_internal=110904,free_total=2237876,n_probe=200,n_rng=1000,n_heap=1000,pad=28568
+2026-12-25 11:46:26 DONE,e,0.0 s
+HOST: start group f
+2026-12-25 11:46:27 Q,f,ML-DSA-87,fast-sign,keygen,never,1,32,32,142508,77812,1
+2026-12-25 11:46:27 Q,f,ML-DSA-87,fast-sign,keygen,never,2,32,128,142460,77812,1
+2026-12-25 11:46:27 Q,f,ML-DSA-87,fast-sign,keygen,never,3,32,64,142316,77812,1
+2026-12-25 11:46:27 Q,f,ML-DSA-87,fast-sign,keygen,never,4,32,64,142236,77812,1
+2026-12-25 11:46:27 Q,f,ML-DSA-87,fast-sign,keygen,never,5,32,7168,142156,77812,1
+2026-12-25 11:46:27 Q,f,ML-DSA-87,fast-sign,keygen,never,6,32,8192,134972,77812,1
+2026-12-25 11:46:27 Q,f,ML-DSA-87,fast-sign,keygen,never,7,32,57344,126764,77812,1
+2026-12-25 11:46:27 Q,f,ML-DSA-87,fast-sign,keygen,never,8,32,1024,69404,20468,1
+2026-12-25 11:46:27 Q,f,ML-DSA-87,fast-sign,keygen,never,9,32,1024,68364,20468,1
+2026-12-25 11:46:27 X,f,ML-DSA-87,fast-sign,keygen,never,0
+2026-12-25 11:46:27 Q,f,ML-DSA-87,fast-sign,sign,never,1,32,352,142508,77812,1
+2026-12-25 11:46:27 Q,f,ML-DSA-87,fast-sign,sign,never,2,32,32,142140,77812,1
+2026-12-25 11:46:27 Q,f,ML-DSA-87,fast-sign,sign,never,3,32,256,142092,77812,1
+2026-12-25 11:46:27 Q,f,ML-DSA-87,fast-sign,sign,never,4,32,57344,141820,77812,1
+2026-12-25 11:46:27 Q,f,ML-DSA-87,fast-sign,sign,never,5,32,7168,84460,20468,1
+2026-12-25 11:46:27 Q,f,ML-DSA-87,fast-sign,sign,never,6,32,8192,77276,20468,1
+2026-12-25 11:46:27 Q,f,ML-DSA-87,fast-sign,sign,never,7,32,8192,69068,20468,1
+2026-12-25 11:46:27 Q,f,ML-DSA-87,fast-sign,sign,never,8,32,64,60860,20468,1
+2026-12-25 11:46:27 Q,f,ML-DSA-87,fast-sign,sign,never,9,32,7168,60780,20468,1
+2026-12-25 11:46:27 Q,f,ML-DSA-87,fast-sign,sign,never,10,32,7168,53596,20468,1
+2026-12-25 11:46:27 Q,f,ML-DSA-87,fast-sign,sign,never,11,32,1024,46412,20468,1
+2026-12-25 11:46:27 Q,f,ML-DSA-87,fast-sign,sign,never,12,32,8192,45372,20468,1
+2026-12-25 11:46:27 Q,f,ML-DSA-87,fast-sign,sign,never,13,32,1024,37164,12276,1
+2026-12-25 11:46:27 Q,f,ML-DSA-87,fast-sign,sign,never,14,32,1024,36124,12276,1
+2026-12-25 11:46:27 Q,f,ML-DSA-87,fast-sign,sign,never,15,32,64,60860,20468,1
+2026-12-25 11:46:27 Q,f,ML-DSA-87,fast-sign,sign,never,16,32,7168,60780,20468,1
+2026-12-25 11:46:27 Q,f,ML-DSA-87,fast-sign,sign,never,17,32,7168,53596,20468,1
+2026-12-25 11:46:27 Q,f,ML-DSA-87,fast-sign,sign,never,18,32,1024,46412,20468,1
+2026-12-25 11:46:27 Q,f,ML-DSA-87,fast-sign,sign,never,19,32,8192,45372,20468,1
+2026-12-25 11:46:27 Q,f,ML-DSA-87,fast-sign,sign,never,20,32,1024,37164,12276,1
+2026-12-25 11:46:27 Q,f,ML-DSA-87,fast-sign,sign,never,21,32,1024,36124,12276,1
+2026-12-25 11:46:27 X,f,ML-DSA-87,fast-sign,sign,never,0
+2026-12-25 11:46:27 Q,f,ML-DSA-87,fast-sign,verify,never,1,32,1024,142508,77812,1
+2026-12-25 11:46:27 Q,f,ML-DSA-87,fast-sign,verify,never,2,32,64,141468,77812,1
+2026-12-25 11:46:27 Q,f,ML-DSA-87,fast-sign,verify,never,3,32,64,141388,77812,1
+2026-12-25 11:46:27 Q,f,ML-DSA-87,fast-sign,verify,never,4,32,64,141308,77812,1
+2026-12-25 11:46:27 Q,f,ML-DSA-87,fast-sign,verify,never,5,32,7168,141228,77812,1
+2026-12-25 11:46:27 Q,f,ML-DSA-87,fast-sign,verify,never,6,32,1024,134044,77812,1
+2026-12-25 11:46:27 Q,f,ML-DSA-87,fast-sign,verify,never,7,32,57344,133004,77812,1
+2026-12-25 11:46:27 Q,f,ML-DSA-87,fast-sign,verify,never,8,32,1024,75644,20468,1
+2026-12-25 11:46:27 Q,f,ML-DSA-87,fast-sign,verify,never,9,32,1024,74604,20468,1
+2026-12-25 11:46:27 X,f,ML-DSA-87,fast-sign,verify,never,0
+2026-12-25 11:46:27 E,state=never,mlkem=stack,mldsa=fast-sign,cpu_mhz=240,idf=v5.5.5,free_internal=142508,largest_internal=77812,min_free_internal=28360,free_total=2237612,n_probe=200,n_rng=1000,n_heap=1000,pad=28568
+2026-12-25 11:46:27 DONE,f,0.4 s
+HOST: start group w
+2026-12-25 11:46:28 E,state=on,mlkem=stack,mldsa=fast-sign,cpu_mhz=240,idf=v5.5.5,free_internal=96048,largest_internal=77812,min_free_internal=23044,free_total=2186668,n_probe=200,n_rng=1000,n_heap=1000,pad=28568
+2026-12-25 11:46:28 DONE,w,0.6 s
+HOST: start group f
+2026-12-25 11:46:28 Q,f,ML-DSA-87,fast-sign,keygen,on,1,32,32,95864,77812,1
+2026-12-25 11:46:28 Q,f,ML-DSA-87,fast-sign,keygen,on,2,32,128,95860,77812,1
+2026-12-25 11:46:28 Q,f,ML-DSA-87,fast-sign,keygen,on,3,32,64,95844,77812,1
+2026-12-25 11:46:28 Q,f,ML-DSA-87,fast-sign,keygen,on,4,32,64,95764,77812,1
+2026-12-25 11:46:28 Q,f,ML-DSA-87,fast-sign,keygen,on,5,32,7168,95684,77812,1
+2026-12-25 11:46:28 Q,f,ML-DSA-87,fast-sign,keygen,on,6,32,8192,88500,77812,1
+2026-12-25 11:46:28 Q,f,ML-DSA-87,fast-sign,keygen,on,7,32,57344,80292,69620,1
+2026-12-25 11:46:28 Q,f,ML-DSA-87,fast-sign,keygen,on,8,32,1024,22932,12276,1
+2026-12-25 11:46:28 Q,f,ML-DSA-87,fast-sign,keygen,on,9,32,1024,21892,12276,1
+2026-12-25 11:46:28 X,f,ML-DSA-87,fast-sign,keygen,on,0
+2026-12-25 11:46:28 Q,f,ML-DSA-87,fast-sign,sign,on,1,32,352,96036,77812,1
+2026-12-25 11:46:28 Q,f,ML-DSA-87,fast-sign,sign,on,2,32,32,95668,77812,1
+2026-12-25 11:46:28 Q,f,ML-DSA-87,fast-sign,sign,on,3,32,256,95620,77812,1
+2026-12-25 11:46:28 Q,f,ML-DSA-87,fast-sign,sign,on,4,32,57344,95348,77812,1
+2026-12-25 11:46:28 Q,f,ML-DSA-87,fast-sign,sign,on,5,32,7168,37988,20468,1
+2026-12-25 11:46:28 Q,f,ML-DSA-87,fast-sign,sign,on,6,32,8192,30804,20468,1
+2026-12-25 11:46:28 Q,f,ML-DSA-87,fast-sign,sign,on,7,32,8192,22596,12276,1
+2026-12-25 11:46:28 Q,f,ML-DSA-87,fast-sign,sign,on,8,32,64,14388,7156,1
+2026-12-25 11:46:28 Q,f,ML-DSA-87,fast-sign,sign,on,9,32,7168,14308,7156,0
+2026-12-25 11:46:28 Q,f,ML-DSA-87,fast-sign,sign,on,10,32,7168,14308,7156,0
+2026-12-25 11:46:28 Q,f,ML-DSA-87,fast-sign,sign,on,11,32,1024,14308,7156,1
+2026-12-25 11:46:28 Q,f,ML-DSA-87,fast-sign,sign,on,12,32,8192,13268,7156,0
+2026-12-25 11:46:28 Q,f,ML-DSA-87,fast-sign,sign,on,13,32,1024,13268,7156,1
+2026-12-25 11:46:28 Q,f,ML-DSA-87,fast-sign,sign,on,14,32,1024,12228,7156,1
+2026-12-25 11:46:28 X,f,ML-DSA-87,fast-sign,sign,on,-2
+2026-12-25 11:46:28 X,f,ML-DSA-87,fast-sign,verify,on,-6
+2026-12-25 11:46:28 E,state=on,mlkem=stack,mldsa=fast-sign,cpu_mhz=240,idf=v5.5.5,free_internal=96036,largest_internal=77812,min_free_internal=11156,free_total=2186656,n_probe=200,n_rng=1000,n_heap=1000,pad=28568
+2026-12-25 11:46:28 DONE,f,0.2 s
+HOST: start group o
+2026-12-25 11:46:29 E,state=off,mlkem=stack,mldsa=fast-sign,cpu_mhz=240,idf=v5.5.5,free_internal=123768,largest_internal=77812,min_free_internal=11156,free_total=2218872,n_probe=200,n_rng=1000,n_heap=1000,pad=28568
+2026-12-25 11:46:29 DONE,o,0.5 s
+HOST: start group f
+2026-12-25 11:46:30 Q,f,ML-DSA-87,fast-sign,keygen,off,1,32,32,123768,77812,1
+2026-12-25 11:46:30 Q,f,ML-DSA-87,fast-sign,keygen,off,2,32,128,123712,77812,1
+2026-12-25 11:46:30 Q,f,ML-DSA-87,fast-sign,keygen,off,3,32,64,123568,77812,1
+2026-12-25 11:46:30 Q,f,ML-DSA-87,fast-sign,keygen,off,4,32,64,123488,77812,1
+2026-12-25 11:46:30 Q,f,ML-DSA-87,fast-sign,keygen,off,5,32,7168,123408,77812,1
+2026-12-25 11:46:30 Q,f,ML-DSA-87,fast-sign,keygen,off,6,32,8192,116224,77812,1
+2026-12-25 11:46:30 Q,f,ML-DSA-87,fast-sign,keygen,off,7,32,57344,108016,77812,1
+2026-12-25 11:46:30 Q,f,ML-DSA-87,fast-sign,keygen,off,8,32,1024,50656,20468,1
+2026-12-25 11:46:30 Q,f,ML-DSA-87,fast-sign,keygen,off,9,32,1024,49616,20468,1
+2026-12-25 11:46:30 X,f,ML-DSA-87,fast-sign,keygen,off,0
+2026-12-25 11:46:30 Q,f,ML-DSA-87,fast-sign,sign,off,1,32,352,123768,77812,1
+2026-12-25 11:46:30 Q,f,ML-DSA-87,fast-sign,sign,off,2,32,32,123400,77812,1
+2026-12-25 11:46:30 Q,f,ML-DSA-87,fast-sign,sign,off,3,32,256,123344,77812,1
+2026-12-25 11:46:30 Q,f,ML-DSA-87,fast-sign,sign,off,4,32,57344,123072,77812,1
+2026-12-25 11:46:30 Q,f,ML-DSA-87,fast-sign,sign,off,5,32,7168,65712,20468,1
+2026-12-25 11:46:30 Q,f,ML-DSA-87,fast-sign,sign,off,6,32,8192,58528,20468,1
+2026-12-25 11:46:30 Q,f,ML-DSA-87,fast-sign,sign,off,7,32,8192,50320,20468,1
+2026-12-25 11:46:30 Q,f,ML-DSA-87,fast-sign,sign,off,8,32,64,42112,12276,1
+2026-12-25 11:46:30 Q,f,ML-DSA-87,fast-sign,sign,off,9,32,7168,42032,12276,1
+2026-12-25 11:46:30 Q,f,ML-DSA-87,fast-sign,sign,off,10,32,7168,34848,6132,0
+2026-12-25 11:46:30 Q,f,ML-DSA-87,fast-sign,sign,off,11,32,1024,34848,6132,1
+2026-12-25 11:46:30 Q,f,ML-DSA-87,fast-sign,sign,off,12,32,8192,33808,6132,0
+2026-12-25 11:46:30 Q,f,ML-DSA-87,fast-sign,sign,off,13,32,1024,33808,6132,1
+2026-12-25 11:46:30 Q,f,ML-DSA-87,fast-sign,sign,off,14,32,1024,32768,6132,1
+2026-12-25 11:46:30 X,f,ML-DSA-87,fast-sign,sign,off,-2
+2026-12-25 11:46:30 X,f,ML-DSA-87,fast-sign,verify,off,-6
+2026-12-25 11:46:30 E,state=off,mlkem=stack,mldsa=fast-sign,cpu_mhz=240,idf=v5.5.5,free_internal=123768,largest_internal=77812,min_free_internal=11156,free_total=2218872,n_probe=200,n_rng=1000,n_heap=1000,pad=28568
+2026-12-25 11:46:30 DONE,f,0.2 s
+HOST: ALL GROUPS DONE
